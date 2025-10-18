@@ -190,6 +190,21 @@ static void display(){
     glutSwapBuffers();
 }
 
+static void reshape(int w,int h){ winW=w; winH=h; glViewport(0,0,w,h); glMatrixMode(GL_PROJECTION); glLoadIdentity(); gluOrtho2D(0,W,0,H); }
+
+static void keyDownFn(unsigned char k,int x,int y){ unsigned char c=k; if(c>='A'&&c<='Z') c=c-'A'+'a'; keyDown[c]=1;
+    if(screenId==SCR_MENU){ if(k=='1') startGame(); else if(k=='h'||k=='H') screenId=SCR_HELP; else if(k==27) exit(0); }
+    else if(screenId==SCR_HELP){ if(k=='1') startGame(); else if(k=='m'||k=='M') goMenu(); }
+    else if(screenId==SCR_PLAY){ if(k==' '){ if(ballStuck){ launchBall(); ballStuck=0; } } else if(k=='p'||k=='P'||k==27){ setPaused(1); } else if(k=='m'||k=='M'){ goMenu(); } }
+    else if(screenId==SCR_PAUSE){ if(k=='p'||k=='P'||k==27){ setPaused(0); } else if(k=='m'||k=='M'){ goMenu(); } }
+    else if(screenId==SCR_WIN||screenId==SCR_GAMEOVER){ if(k=='1') startGame(); else if(k=='m'||k=='M') goMenu(); }
+}
+static void keyUpFn(unsigned char k,int x,int y){ unsigned char c=k; if(c>='A'&&c<='Z') c=c-'A'+'a'; keyDown[c]=0; }
+static void spDownFn(int k,int x,int y){ if(k<256) spDown[k]=1; }
+static void spUpFn(int k,int x,int y){ if(k<256) spDown[k]=0; }
+static void mouseMotion(int x,int y){ float wx=(float)x/(float)winW*W; padX=wx; if(ballStuck) serveBall(); }
+
+static void timerCB(int v){ int now=nowMs(); if(tLast==0) tLast=now; float dt=(now-tLast)/1000.0f; tLast=now; if(screenId==SCR_PLAY) updatePlay(dt); glutPostRedisplay(); glutTimerFunc(16,timerCB,0); }
 
 int main(int argc,char** argv){
     srand((unsigned)time(0));
